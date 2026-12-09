@@ -6,6 +6,8 @@
 
 分块 / 嵌入 / 检索 / 生成，四步亲手调参，看向量空间如何决定每一次回答。
 
+**[在线体验](https://hyx-hyx.github.io/rag-playground/)** · **[GitHub 仓库](https://github.com/hyx-hyx/rag-playground)**
+
 </div>
 
 <p align="center">

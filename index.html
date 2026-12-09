@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>RAG Playground · 把 RAG 拆开给你看</title>
+  <meta name="description" content="交互式图解 RAG：分块、嵌入、检索、生成，每一步都能亲手调参、实时观察。零安装、纯前端、开源。" />
+  <meta property="og:title" content="RAG Playground · 把 RAG 拆开给你看" />
+  <meta property="og:description" content="交互式图解 RAG：分块、嵌入、检索、生成，每一步都能亲手调参、实时观察。" />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><rect width=%22100%22 height=%22100%22 rx=%2224%22 fill=%22%2334e4b0%22/><text x=%2250%22 y=%2268%22 font-size=%2252%22 font-width=%22bold%22 text-anchor=%22middle%22 fill=%22%2306121a%22 font-family=%22monospace%22>R</text></svg>" />
+  <link rel="stylesheet" href="asset/style.css" />
+</head>
+<body>
+  <div class="bg-grid"></div>
+  <div class="glow glow-a"></div>
+  <div class="glow glow-b"></div>
+
+  <header>
+    <nav class="nav">
+      <a class="logo" href="#">
+        <span class="logo-mark">R</span>
+        RAG<em>▸</em>Playground
+      </a>
+      <div class="nav-links">
+        <a href="#workbench">交互演示</a>
+        <a href="#notes">原理速览</a>
+        <a class="nav-gh" href="#" id="githubLink" title="即将开源">
+          <svg width="15" height="15" viewBox="0 0 16 16" fill="currentColor"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/></svg>
+          GitHub
+        </a>
+      </div>
+    </nav>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div class="hero-badge">交互式图解 · 零安装 · 纯前端</div>
+      <h1>把 RAG <span class="grad">拆开</span>给你看</h1>
+      <p class="hero-sub">分块、嵌入、检索、生成，四步亲手调参，看向量空间如何决定每一次回答。</p>
+      <div class="hero-actions">
+        <button class="btn btn-primary" id="autoPlay">▶ 一键演示全流程</button>
+        <a class="btn btn-ghost" href="#workbench">开始动手 ↓</a>
+      </div>
+      <div class="hero-stats">
+        <div class="hero-stat"><b>4</b><span>步流水线</span></div>
+        <div class="hero-stat"><b id="statSentences">24</b><span>个知识点</span></div>
+        <div class="hero-stat"><b>0</b><span>依赖安装</span></div>
+        <div class="hero-stat"><b>∞</b><span>可调参数组合</span></div>
+      </div>
+    </section>
+
+    <section class="workbench" id="workbench">
+      <div class="section-head">
+        <h2>一条查询的完整旅程</h2>
+        <p>点击步骤切换阶段，或点「一键演示」看它自己跑起来</p>
+      </div>
+
+      <nav class="step-tabs" id="stepTabs">
+        <button class="step-tab active" data-step="1">
+          <span class="step-num">01</span>
+          <span>分块<small>Chunking</small></span>
+        </button>
+        <button class="step-tab" data-step="2">
+          <span class="step-num">02</span>
+          <span>嵌入<small>Embedding</small></span>
+        </button>
+        <button class="step-tab" data-step="3">
+          <span class="step-num">03</span>
+          <span>检索<small>Retrieval</small></span>
+        </button>
+        <button class="step-tab" data-step="4">
+          <span class="step-num">04</span>
+          <span>生成<small>Generation</small></span>
+        </button>
+      </nav>
+
+      <div class="workspace">
+        <aside class="controls">
+          <div class="control-block active" data-step="1">
+            <div class="control-title">分块参数</div>
+            <div class="field">
+              <label>块大小 <b><span id="sizeVal">120</span> 字符</b></label>
+              <input type="range" id="chunkSize" min="80" max="320" step="20" value="120" />
+            </div>
+            <div class="field">
+              <label>块间重叠 <b><span id="overlapVal">20</span>%</b></label>
+              <input type="range" id="overlap" min="0" max="60" step="10" value="20" />
+            </div>
+            <div class="hint">拖动滑块，看文档怎么被切开。<b>红色警告</b>表示句子被拦腰截断 —— 这正是分块策略要解决的问题。</div>
+          </div>
+
+          <div class="control-block" data-step="2">
+            <div class="control-title">嵌入空间</div>
+            <div class="hint">每个点是一个块。语义相近的块会聚在一起 —— 这就是嵌入模型把文本变成向量后的几何直觉。</div>
+            <div class="chips" id="clusterChips"></div>
+            <div class="hint">点击图中的点可以查看对应块的内容。</div>
+          </div>
+
+          <div class="control-block" data-step="3">
+            <div class="control-title">检索参数</div>
+            <div class="field">
+              <label>返回 Top-K <b><span id="topKVal">3</span></b></label>
+              <input type="range" id="topK" min="1" max="6" step="1" value="3" />
+            </div>
+            <div class="chips" id="questionChips"></div>
+            <div class="ask-input">
+              <input type="text" id="customQuestion" placeholder="或输入你自己的问题…" maxlength="60" />
+              <button id="askBtn">检索</button>
+            </div>
+            <div class="hint">问题会先被转成向量，再和每个块比相似度。得分越高的块，越可能进入最终的上下文。</div>
+          </div>
+
+          <div class="control-block" data-step="4">
+            <div class="control-title">生成</div>
+            <div class="hint">检索到的片段会被拼进提示词，模型<strong>只能</strong>基于这些上下文作答，并标注引用来源 [n]。</div>
+            <button class="btn btn-primary" id="genBtn" style="width:100%;justify-content:center">⚡ 生成答案</button>
+            <button class="btn btn-ghost" id="regenBtn" style="width:100%;justify-content:center">重新生成</button>
+          </div>
+        </aside>
+
+        <section class="stage">
+          <div class="stage-pane active" data-step="1">
+            <div class="pane-head">
+              <div class="pane-title"><span>STEP 01</span>文档分块结果</div>
+              <div class="pane-meta">
+                <span>块数 <b id="chunkCount">0</b></span>
+                <span>完整块 <b id="alignedCount">0</b></span>
+                <span>平均块长 <b id="avgLen">0</b></span>
+                <span>总字符 <b id="totalLen">0</b></span>
+              </div>
+            </div>
+            <div class="doc-source" id="docSource">RAG 技术速览.md</div>
+            <div class="chunk-list" id="chunkList"></div>
+          </div>
+
+          <div class="stage-pane" data-step="2">
+            <div class="pane-head">
+              <div class="pane-title"><span>STEP 02</span>向量空间（2D 投影）</div>
+              <div class="pane-meta"><span>每个点 = 一个块</span></div>
+            </div>
+            <div class="vs-wrap">
+              <div id="vsEmbed"></div>
+              <div class="vs-legend" id="legendEmbed"></div>
+            </div>
+          </div>
+
+          <div class="stage-pane" data-step="3">
+            <div class="pane-head">
+              <div class="pane-title"><span>STEP 03</span>语义检索</div>
+              <div class="pane-meta"><span>余弦相似度 · Top-<b id="topKEcho">3</b></span></div>
+            </div>
+            <div class="query-echo" id="queryEcho">RAG 的核心流程分哪几步？</div>
+            <div class="step3-grid">
+              <div class="vs-wrap">
+                <div id="vsRetrieve"></div>
+              </div>
+              <div class="rank-list" id="rankList"></div>
+            </div>
+          </div>
+
+          <div class="stage-pane" data-step="4">
+            <div class="pane-head">
+              <div class="pane-title"><span>STEP 04</span>增强与生成</div>
+              <div class="pane-meta"><span>上下文注入 · 带引用作答</span></div>
+            </div>
+            <div class="two-col">
+              <div>
+                <div class="pane-meta" style="margin-bottom:8px"><span>📎 拼接后的 Prompt</span></div>
+                <div class="prompt-box" id="promptBox"></div>
+              </div>
+              <div>
+                <div class="pane-meta" style="margin-bottom:8px"><span>🤖 模型回答</span></div>
+                <div class="answer-box" id="answerBox"><span class="answer-placeholder">点击左侧「生成答案」，看模型如何基于检索结果作答…</span></div>
+              </div>
+            </div>
+          </div>
+        </section>
+      </div>
+    </section>
+
+    <section class="notes" id="notes">
+      <div class="section-head">
+        <h2>这个 Demo 在讲什么</h2>
+        <p>RAG（Retrieval-Augmented Generation）让大模型回答前先查资料，这套流水线是所有 RAG 系统的骨架</p>
+      </div>
+      <div class="notes-grid">
+        <div class="note-card">
+          <div class="note-icon">🧩</div>
+          <h3>分块决定上限</h3>
+          <p>块太大引入噪声，块太小切断上下文。真实系统常用 <code>256~1024</code> token 的滑动窗口，并配合语义分块、父子块等策略。</p>
+        </div>
+        <div class="note-card">
+          <div class="note-icon">📐</div>
+          <h3>检索靠几何</h3>
+          <p>嵌入模型把文本映射到高维空间，语义相近的文本距离更近。检索就是在这个空间里找离问题向量最近的邻居。</p>
+        </div>
+        <div class="note-card">
+          <div class="note-icon">🛡️</div>
+          <h3>引用抑制幻觉</h3>
+          <p>把检索结果放进上下文并强制标注来源，模型从「凭记忆编」变成「照着材料答」，这是 RAG 最朴素也最有效的价值。</p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <p>RAG Playground · 用 0 依赖的前端代码，讲清 1 条查询的完整旅程 · <a href="#" id="githubLink2">开源地址</a></p>
+  </footer>
+
+  <noscript><p style="text-align:center;padding:20px">这个演示需要启用 JavaScript。</p></noscript>
+  <script src="asset/data.js"></script>
+  <script src="asset/app.js"></script>
+</body>
+</html>

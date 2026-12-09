@@ -9,7 +9,9 @@
 </div>
 
 <p align="center">
-  <img src="docs/hero.png" alt="RAG Playground 首屏" width="860" />
+  <img src="docs/demo.gif" alt="一键演示：分块 → 嵌入 → 检索 → 生成" width="880" />
+  <br />
+  <sub>↑ 一键演示全流程：分块 → 嵌入 → 检索 → 生成（约 16 秒）</sub>
 </p>
 
 > 大多数 RAG 教程只告诉你「先检索再生成」。
